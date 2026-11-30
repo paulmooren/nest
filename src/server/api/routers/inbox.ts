@@ -4,6 +4,8 @@ import { createTRPCRouter, householdProcedure } from "@/server/api/trpc";
 import { statementsDueFor } from "@/server/api/routers/dashboard";
 import { openSuggestions, pendingProposals } from "@/server/api/routers/recurring";
 import { expiringEntries } from "@/server/vault-access";
+import { kidsDue } from "@/server/kids-due";
+import { STEP_INBOX_DAYS } from "@/lib/kids";
 import { isModuleEnabled, type ModuleKey } from "@/lib/modules";
 import { daysBetween, todayInHousehold } from "@/lib/schedule";
 import { statementRange } from "@/lib/statement-due";
@@ -18,6 +20,8 @@ export type InboxItem = { id: string; rank: number; title: string; detail: strin
   | { kind: "reminder"; href: string; reminderId: string }
   | { kind: "statement"; href: string; accountId: string; accountName: string }
   | { kind: "vault"; href: string }
+  | { kind: "step"; href: string; stepId: string }
+  | { kind: "appointment"; href: string }
   | { kind: "suggestions"; href: string; count: number }
   | { kind: "amount"; href: string; itemId: string; amount: number; proposal: number }
 );
@@ -28,6 +32,8 @@ const KIND_ORDER: Record<InboxItem["kind"], number> = {
   amount: 2,
   suggestions: 3,
   vault: 4,
+  step: 0,
+  appointment: 0,
 };
 
 const euro = (n: number) => `€${n.toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
@@ -60,7 +66,7 @@ export async function inboxItems(ctx: Ctx): Promise<InboxItem[]> {
   const on = (key: ModuleKey) => isModuleEnabled(household?.disabledModules ?? [], key);
   const today = todayInHousehold();
 
-  const [reminders, statements, vault, suggestions, proposals] = await Promise.all([
+  const [reminders, statements, vault, suggestions, proposals, kids] = await Promise.all([
     on("tasks")
       ? ctx.prisma.reminder.findMany({
           where: {
@@ -75,6 +81,7 @@ export async function inboxItems(ctx: Ctx): Promise<InboxItem[]> {
     on("vault") ? expiringEntries(ctx) : [],
     on("finance") ? openSuggestions(ctx) : [],
     on("finance") ? pendingProposals(ctx) : [],
+    on("kids") ? kidsDue(ctx.prisma, { householdId: ctx.householdId }, today, 1) : { steps: [], appointments: [] },
   ]);
 
   const items: InboxItem[] = [];
@@ -115,6 +122,31 @@ export async function inboxItems(ctx: Ctx): Promise<InboxItem[]> {
       title: e.title,
       detail: expiryDetail((e.expiryLabel ?? "").trim() || "Expires", e.expiresOn!, days),
       href: `/vault/${e.id}`,
+    });
+  }
+
+  // Kids: a Step due within a week or overdue, for its assignee; an Appointment tomorrow or today (ADR 0014).
+  for (const s of kids.steps) {
+    if (s.days > STEP_INBOX_DAYS || !s.recipients.includes(ctx.userId)) continue;
+    items.push({
+      id: `step:${s.id}`,
+      kind: "step",
+      rank: s.days,
+      title: s.title,
+      detail: dueDetail(s.days, "Due"),
+      href: "/kids",
+      stepId: s.id,
+    });
+  }
+  for (const a of kids.appointments) {
+    const time = a.startsAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+    items.push({
+      id: `appointment:${a.id}`,
+      kind: "appointment",
+      rank: a.days,
+      title: a.title,
+      detail: `${a.days === 0 ? "Today" : "Tomorrow"} at ${time}`,
+      href: "/kids",
     });
   }
 

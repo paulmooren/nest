@@ -83,6 +83,7 @@ model User {
   completedReminders  ReminderCompletion[] @relation("ReminderCompletedBy")
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
+  pregnancies         Child[]              @relation("ChildPregnant")
 
   @@map("users")
 }
@@ -118,6 +119,11 @@ model Household {
   plannedMeals      PlannedMeal[]
   watchlists        Watchlist[]
   reminders         Reminder[]
+  children          Child[]
+
+  // The Shared "Hospital bag" Shopping list, made once from the Kids Step that packs it.
+  hospitalBagListId String?       @unique
+  hospitalBagList   ShoppingList? @relation("HospitalBagList", fields: [hospitalBagListId], references: [id], onDelete: SetNull)
 
   @@map("households")
 }
@@ -448,10 +454,11 @@ model ShoppingList {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  household Household          @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  owner     User?              @relation("ShoppingListOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  items     ShoppingItem[]
-  favorites ShoppingFavorite[]
+  household     Household          @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  owner         User?              @relation("ShoppingListOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  items         ShoppingItem[]
+  favorites     ShoppingFavorite[]
+  hospitalBagOf Household?         @relation("HospitalBagList")
 
   @@index([householdId])
   @@map("shopping_lists")
@@ -523,10 +530,12 @@ model VaultEntry {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
-  household   Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  owner       User?             @relation("VaultEntryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  category    VaultCategory     @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  household   Household             @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  owner       User?                 @relation("VaultEntryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  category    VaultCategory         @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   attachments VaultAttachment[]
+  children    ChildVaultEntry[]
+  childSteps  ChildStepVaultEntry[]
 
   @@index([householdId])
   @@index([categoryId])
@@ -867,4 +876,123 @@ model LinkImport {
 
   @@index([userId, createdAt])
   @@map("link_imports")
+}
+
+// --- Kids (CONTEXT.md "Kids", ADR 0014, ADR 0015) ---
+
+// What a Step's deadline counts from: the Child's Due date, its Birth date, or nothing ("Whenever relevant").
+enum StepAnchor {
+  DUE
+  BIRTH
+  NONE
+}
+
+enum StepStatus {
+  OPEN
+  DONE
+  SKIPPED
+}
+
+// Who a Step is for, as a role so it follows the Child's pregnantId.
+enum StepAssignee {
+  PREGNANT
+  PARTNER
+  BOTH
+}
+
+model Child {
+  id          String    @id @default(cuid())
+  householdId String
+  // Empty until chosen; shown as "Baby".
+  name        String?
+  dueDate     DateTime  @db.Date
+  birthDate   DateTime? @db.Date
+  // The Member who is pregnant; any other Member is the partner.
+  pregnantId  String?
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  household    Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  pregnant     User?             @relation("ChildPregnant", fields: [pregnantId], references: [id], onDelete: SetNull)
+  steps        ChildStep[]
+  appointments Appointment[]
+  vaultEntries ChildVaultEntry[]
+
+  @@index([householdId])
+  @@map("children")
+}
+
+// A Step's deadline is never stored while it is open: it is anchorDate + offsetDays (ADR 0015).
+// Closing it records the deadline it had, so a later move of the Due date leaves it alone.
+model ChildStep {
+  id             String       @id @default(cuid())
+  childId        String
+  // The key of the built-in Step it was copied from; null for one a Member added.
+  seedKey        String?
+  title          String
+  dutchTerm      String?
+  note           String?
+  sourceUrl      String?
+  checkedOn      DateTime?    @db.Date
+  anchor         StepAnchor
+  offsetDays     Int?
+  assignee       StepAssignee @default(BOTH)
+  // About the parents rather than the Child (a will, pension beneficiaries).
+  aboutParents   Boolean      @default(false)
+  // Still possible after the birth: stays open at birth, moved to the Birth date instead of becoming Skipped.
+  carriesOver    Boolean      @default(false)
+  carryOverDays  Int?
+  status         StepStatus   @default(OPEN)
+  closedDeadline DateTime?    @db.Date
+  closedAt       DateTime?
+  position       Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  child        Child                 @relation(fields: [childId], references: [id], onDelete: Cascade)
+  vaultEntries ChildStepVaultEntry[]
+
+  @@index([childId, status])
+  @@map("child_steps")
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  childId   String
+  startsAt  DateTime
+  title     String
+  place     String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@index([childId, startsAt])
+  @@map("appointments")
+}
+
+model ChildVaultEntry {
+  childId      String
+  vaultEntryId String
+
+  child      Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  vaultEntry VaultEntry @relation(fields: [vaultEntryId], references: [id], onDelete: Cascade)
+
+  @@id([childId, vaultEntryId])
+  @@index([vaultEntryId])
+  @@map("child_vault_entries")
+}
+
+model ChildStepVaultEntry {
+  stepId       String
+  vaultEntryId String
+
+  step       ChildStep  @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  vaultEntry VaultEntry @relation(fields: [vaultEntryId], references: [id], onDelete: Cascade)
+
+  @@id([stepId, vaultEntryId])
+  @@index([vaultEntryId])
+  @@map("child_step_vault_entries")
 }

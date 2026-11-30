@@ -8,6 +8,7 @@ import { recomputeNetWorthSnapshot } from "@/server/api/net-worth";
 import { attachRecurringTransactions } from "@/server/api/recurring-match";
 import { encryptValue } from "@/server/vault-crypto";
 import { ensureVaultCategories } from "@/server/vault-access";
+import { seedStepRows, stepDeadline } from "@/lib/kids";
 
 /**
  * Fills the Demo with one made-up household (Alex and Sam), with dates counted
@@ -568,6 +569,45 @@ export async function seedDemo(prisma: PrismaClient, now: Date = new Date()) {
   ]);
 
   lap("vault");
+  // ── Kids: Sam is 26 weeks pregnant; what was due so far is mostly done ──
+  const dueDate = daysFromToday(98);
+  const leaveOpen = new Set(["childcare-waitlist"]);
+  const skipped = new Set(["scan-13-weeks"]);
+  await prisma.child.create({
+    data: {
+      householdId,
+      dueDate,
+      pregnantId: sam,
+      createdAt: stamp(),
+      steps: {
+        create: seedStepRows(new Set(), now).map((s) => {
+          const deadline = stepDeadline({ ...s, closedDeadline: null }, { dueDate, birthDate: null });
+          const past = deadline !== null && deadline < today;
+          const status = !past || leaveOpen.has(s.seedKey) ? "OPEN" : skipped.has(s.seedKey) ? "SKIPPED" : "DONE";
+          return { ...s, status, closedDeadline: status === "OPEN" ? null : deadline, closedAt: status === "OPEN" ? null : now };
+        }),
+      },
+      appointments: {
+        create: [
+          {
+            startsAt: new Date(daysFromToday(-44).getTime() + 9.5 * 3_600_000),
+            title: "20-week scan",
+            place: "Echo centrum",
+            notes: "Everything looked fine. Placenta at the back. We didn't ask about the sex.",
+          },
+          {
+            startsAt: new Date(daysFromToday(-14).getTime() + 14 * 3_600_000),
+            title: "Midwife check",
+            place: "Verloskundigenpraktijk",
+            notes: "Blood pressure good. Book the whooping cough shot from week 22. Ask about kraamzorg hours next time.",
+          },
+          { startsAt: new Date(daysFromToday(3).getTime() + 10 * 3_600_000), title: "Midwife check", place: "Verloskundigenpraktijk", notes: "Ask: hospital or home birth?" },
+        ],
+      },
+    },
+  });
+
+  lap("kids");
   // ── Balances and the net-worth history follow from the transactions ──────
   await recomputeNetWorthSnapshot(prisma, householdId);
 

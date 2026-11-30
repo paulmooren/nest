@@ -9,6 +9,7 @@ import { PageBody, PageHeader } from "@/components/ui/page-header";
 import { OnboardingWizard } from "@/components/today/onboarding-wizard";
 import { QuickAdd } from "@/components/today/quick-add";
 import { TodayLists } from "@/components/today/today-lists";
+import { TodayKids } from "@/components/today/today-kids";
 import { TodayLoading } from "@/components/today/today-skeleton";
 import { useModules } from "@/components/use-modules";
 
@@ -26,6 +27,7 @@ export function TodayView() {
   const finance = isEnabled("finance");
   const tasks = isEnabled("tasks");
   const shopping = isEnabled("shopping");
+  const kids = isEnabled("kids");
 
   // Decided once, from the account count at first load — a mid-wizard mutation (e.g. creating the first account in
   // step 1) must not yank the wizard away just because the live count changed.
@@ -61,7 +63,7 @@ export function TodayView() {
     );
   }
 
-  if (!tasks && !shopping) {
+  if (!tasks && !shopping && !kids) {
     return (
       <>
         <PageHeader title={title} />
@@ -86,7 +88,8 @@ export function TodayView() {
       <PageHeader title={title} />
       <PageBody>
         <QuickAdd />
-        <TodayLists tasks={tasks} shopping={shopping} />
+        {kids && <TodayKids />}
+        {(tasks || shopping) && <TodayLists tasks={tasks} shopping={shopping} />}
       </PageBody>
     </>
   );

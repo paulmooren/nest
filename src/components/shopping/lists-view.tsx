@@ -33,20 +33,21 @@ const ITEM_SORTS: { value: ItemSort; label: string }[] = [
   { value: "name", label: "Name" },
 ];
 
-export function ShoppingListsView() {
+/** `initialListId` opens a given list first (the Kids "Hospital bag" button links to `?list=`). */
+export function ShoppingListsView({ initialListId }: { initialListId?: string }) {
   return (
     <ModuleGate module="shopping">
-      <ShoppingLists />
+      <ShoppingLists initialListId={initialListId} />
     </ModuleGate>
   );
 }
 
-function ShoppingLists() {
+function ShoppingLists({ initialListId }: { initialListId?: string }) {
   const { data: lists } = trpc.shopping.lists.useQuery();
   const { data: me } = trpc.user.me.useQuery();
   const { data: household } = trpc.household.current.useQuery();
 
-  const [choice, setChoice] = useState<string | null>(null);
+  const [choice, setChoice] = useState<string | null>(initialListId ?? null);
   const [creating, setCreating] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmDeleteList, setConfirmDeleteList] = useState(false);

@@ -19,6 +19,7 @@ import { notificationRouter } from "@/server/api/routers/notification";
 import { inboxRouter } from "@/server/api/routers/inbox";
 import { demoRouter } from "@/server/api/routers/demo";
 import { budgetGroupRouter } from "@/server/api/routers/budget-group";
+import { kidsRouter } from "@/server/api/routers/kids";
 
 export const appRouter = createTRPCRouter({
   account: accountRouter,
@@ -41,6 +42,7 @@ export const appRouter = createTRPCRouter({
   inbox: inboxRouter,
   demo: demoRouter,
   budgetGroup: budgetGroupRouter,
+  kids: kidsRouter,
 });
 
 export type AppRouter = typeof appRouter;

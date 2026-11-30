@@ -41,6 +41,8 @@ export type VaultTemplate = {
   /** What the Entry's one main date is called; null when the Template has none. */
   dateLabel: string | null;
   fields: { label: string; kind: VaultFieldKind }[];
+  /** Starts Shared instead of Personal (a child's IDs belong to the Household). */
+  shared?: boolean;
 };
 
 /** Built-in starting shapes for a new Entry. Everything on them can be changed or removed afterwards. */
@@ -51,6 +53,8 @@ export const VAULT_TEMPLATES: VaultTemplate[] = [
   { key: "warranty", label: "Warranty", hint: "Product and end date", category: "Warranty", dateLabel: "Warranty ends", fields: [{ label: "Product", kind: "text" }, { label: "Purchased", kind: "date" }, { label: "Serial number", kind: "text" }] },
   { key: "invoice", label: "Invoice", hint: "Supplier and amount", category: "Documents", dateLabel: null, fields: [{ label: "Supplier", kind: "text" }, { label: "Invoice date", kind: "date" }, { label: "Amount", kind: "text" }] },
   { key: "tax-return", label: "Tax return", hint: "Year and deadline", category: "Taxes", dateLabel: "File by", fields: [{ label: "Year", kind: "text" }, { label: "Reference", kind: "secret" }] },
+  { key: "bsn", label: "BSN", hint: "Citizen service number", category: "ID", dateLabel: null, fields: [{ label: "Name", kind: "text" }, { label: "BSN", kind: "secret" }, { label: "Date of birth", kind: "date" }], shared: true },
+  { key: "health-insurance-card", label: "Health insurance card", hint: "Insurer and policy number", category: "Insurance", dateLabel: null, fields: [{ label: "Name", kind: "text" }, { label: "Insurer", kind: "text" }, { label: "Policy number", kind: "secret" }, { label: "Insured since", kind: "date" }], shared: true },
   { key: "bank-account", label: "Bank account", hint: "IBAN and bank", category: "Bank", dateLabel: null, fields: [{ label: "Bank", kind: "text" }, { label: "IBAN", kind: "secret" }] },
 ];
 

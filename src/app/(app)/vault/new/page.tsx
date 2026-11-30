@@ -49,7 +49,7 @@ function NewEntry() {
       expiresOn: null,
       expiryLabel: template.dateLabel,
       hasDate: template.dateLabel !== null,
-      shared: false,
+      shared: template.shared ?? false,
       fields: template.fields.map((f) => ({ ...f, value: "" })),
       note: null,
     };

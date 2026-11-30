@@ -17,6 +17,8 @@ const KIND_LABEL = {
   amount: "Budget",
   suggestions: "Suggestion",
   vault: "Vault",
+  step: "Kids",
+  appointment: "Appointment",
 } as const;
 
 /**
