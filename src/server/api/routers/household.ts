@@ -24,7 +24,7 @@ export const householdRouter = createTRPCRouter({
     const [household, members, activeInvite] = await Promise.all([
       ctx.prisma.household.findUniqueOrThrow({
         where: { id: householdId },
-        select: { id: true, name: true, disabledModules: true },
+        select: { id: true, name: true, disabledModules: true, _count: { select: { children: true } } },
       }),
       ctx.prisma.householdMember.findMany({
         where: { householdId },
@@ -43,6 +43,7 @@ export const householdRouter = createTRPCRouter({
       name: household.name,
       members,
       disabledModules: household.disabledModules,
+      childCount: household._count.children,
       inviteCode: activeInvite?.code ?? null,
     };
   }),

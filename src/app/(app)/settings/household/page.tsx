@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import { useDelayed } from "@/components/use-delayed";
 import { trpc } from "@/trpc/react";
@@ -81,7 +82,18 @@ export default function HouseholdSettingsPage() {
             <Row
               key={m.key}
               title={m.label}
-              meta={m.description}
+              meta={
+                m.key === "kids" && household.childCount === 0 && isModuleEnabled(household.disabledModules ?? [], "kids") ? (
+                  <>
+                    {m.description}{" "}
+                    <Link href="/kids" className="font-medium text-foreground underline underline-offset-2">
+                      Expecting a baby? Add a child
+                    </Link>
+                  </>
+                ) : (
+                  m.description
+                )
+              }
               wrapMeta
               trailing={
                 <Switch

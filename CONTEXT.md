@@ -132,7 +132,7 @@ The record that a Reminder was done: when, and by which Member. Anyone in the Ho
 _Avoid_: Check-in, log entry
 
 **Notification**:
-The daily message a Member gets on their phone listing what is due for them today, with a single nudge once something is 2 days overdue. Overdue Reminders after that stay red in the app but do not notify again. One more Notification is sent once per cycle for each Financial account whose Statement import is due: 90 days after its last import (or after it was made), naming the dates to export, from the day of the last import to yesterday. A late import only makes the range longer, and the 90 days start again from the day it is imported. The daily message also mentions a Vault Entry about to expire, once at 60 days and once at 14 days ahead. Nothing else notifies; Suggestions and Budgeted amount approvals are in-app only. Every Notification is also recorded in Earlier.
+The daily message a Member gets on their phone listing what is due for them today, with a single nudge once something is 2 days overdue. Overdue Reminders after that stay red in the app but do not notify again. One more Notification is sent once per cycle for each Financial account whose Statement import is due: 90 days after its last import (or after it was made), naming the dates to export, from the day of the last import to yesterday. A late import only makes the range longer, and the 90 days start again from the day it is imported. The daily message also mentions a Vault Entry about to expire, once at 60 days and once at 14 days ahead; a Step, 7 days before its deadline and on the day; and an Appointment, the day before and on the day. Nothing else notifies; Suggestions and Budgeted amount approvals are in-app only. Every Notification is also recorded in Earlier.
 _Avoid_: Alert, ping, Inbox item (that is the in-app list, not the phone message)
 
 ### Vault
@@ -161,7 +161,7 @@ A Household-owned label that groups Entries (ID, Insurance, Taxes, …). Members
 _Avoid_: Folder, tag, type
 
 **Template**:
-A built-in starting shape for a new Entry (Passport, Driver's licence, Insurance policy, Warranty, Invoice, Tax return, Bank account, …) that prefills its Vault category and Fields.
+A built-in starting shape for a new Entry (Passport, Driver's licence, Insurance policy, Warranty, Invoice, Tax return, Bank account, BSN, Health insurance card, …) that prefills its Vault category and Fields.
 _Avoid_: Preset, form
 
 **Pinned**:
@@ -222,10 +222,40 @@ _Avoid_: Menu, schedule (that is a Reminder term), calendar
 One meal on one day of the Meal plan: either a Recipe, or just a name someone typed for a meal that is not a Recipe ("Leftovers", "Eating out"). A day can hold several. Every Member sees the typed ones; a Recipe one shows only to Members who can see that Recipe.
 _Avoid_: Meal (alone), slot
 
+### Kids
+
+**Kids**:
+The Module for a child on the way and the children of the Household: their Steps, Appointments and links to their Vault Entries, from pregnancy onwards with no end. Its tab appears only once the Household has added a Child.
+_Avoid_: Baby (that is only a Child's placeholder name), Family (that is the Household), Pregnancy, Dashboard
+
+**Child**:
+One child of the Household, born or on the way: a name (shown as "Baby" until chosen), a Due date and, once born, a Birth date. A Household may have several. Its Steps and Appointments belong to it, and its IDs (BSN, health insurance) are Vault Entries linked to it, not stored on it.
+_Avoid_: Baby, kid, pregnancy
+
+**Step**:
+One thing the Household must do once for a Child, because it is on the way or has arrived — recognise the baby at the gemeente, register the birth, apply for kinderbijslag. Its deadline, if it has one, is set relative to the Due date (a week of the pregnancy) or the Birth date (an age of the baby), never as a fixed date. A Step whose moment depends on something else (applying for childcare benefit once childcare starts, a passport before the first trip) has no deadline: it is listed as "Whenever relevant" and never notifies. A Step that applies only in some cases (the RSV shot for a baby born October to March, an optional scan) says so in its note and is marked Skipped by hand when it does not apply. It has an assignee (one Member or both), may link to Vault Entries, and links to the official page that explains it. Each new Child gets its own copy of a built-in Dutch list of Steps, which can be edited and added to. A Child added partway through the pregnancy starts with the Steps already past marked done, as the Member confirms when adding it; those still possible later, such as the erkenning, are left open unless ticked. When the Due date moves, open Steps move with it; done and Skipped ones keep their dates. A few Steps concern the parents rather than the Child (a samenlevingscontract or will, insurance and pension beneficiaries); for a later Child they start as done if they were done for an earlier one, and can be reopened. Not a Todo, which has no date, and not a Reminder, which comes back.
+_Avoid_: Task, Todo, checklist item, milestone
+
+**Skipped**:
+A Step closed without being done because it no longer applies. When the Birth date is entered, unfinished Steps meant for before the birth become Skipped.
+_Avoid_: Cancelled, deleted
+
+**Due date**:
+The expected day of birth. Until the Birth date is known, every Step's deadline follows from it, and moving it moves them.
+_Avoid_: Expected date, ETA
+
+**Birth date**:
+The day the child was actually born. Once entered, Steps meant for after the birth follow it instead of the Due date.
+_Avoid_: Delivery date
+
+**Appointment**:
+A dated visit to do with the pregnancy or the child — a verloskundige check, an ultrasound, a consultatiebureau visit — with its time and notes on what was said. It belongs to one Child. Unlike a Step, it is not an obligation but a meeting at a set time, so it never moves with the Due date.
+_Avoid_: Visit, check-up, event
+
 ### Home
 
 **Today**:
-The home page of the app: a place to do small things without going to their pages. It opens with Quick add, followed by a short glance at the Todos, the main Shopping list and the Reminders due in the next 7 days. It replaces the former Dashboard, which only pointed to other pages.
+The home page of the app: a place to do small things without going to their pages. It opens with Quick add, followed by a short glance at the Todos, the main Shopping list and the Reminders due in the next 7 days, and, once there is a Child, the Kids Steps for the Member due this week and Appointments today or tomorrow. It replaces the former Dashboard, which only pointed to other pages.
 _Avoid_: Dashboard, home screen
 
 **Quick add**:
@@ -245,7 +275,7 @@ The live list of everything that needs a Member now — something with a deadlin
 _Avoid_: Feed, alerts
 
 **Inbox item**:
-One row in the Inbox: a Reminder due or overdue, a Statement import that is due (90 days since the last one, with the dates it must cover), a Vault Entry about to expire, a Suggestion waiting to be confirmed, or a Budgeted amount change waiting for approval. Each leads to the place where it is dealt with. A Member sees only their own Inbox items and Household-wide ones: a Personal account's due Statement import shows only to its owner, and Suggestions only to theirs. Items are listed most urgent first, each labelled with its kind. With none, the Inbox says "You're all caught up".
+One row in the Inbox: a Reminder due or overdue, a Statement import that is due (90 days since the last one, with the dates it must cover), a Vault Entry about to expire, a Step due within 7 days or overdue, an Appointment tomorrow or today, a Suggestion waiting to be confirmed, or a Budgeted amount change waiting for approval. Each leads to the place where it is dealt with. A Member sees only their own Inbox items and Household-wide ones: a Personal account's due Statement import shows only to its owner, and Suggestions only to theirs. Items are listed most urgent first, each labelled with its kind. With none, the Inbox says "You're all caught up".
 _Avoid_: Notification (that is the phone message), alert, task
 
 ### Showing the app

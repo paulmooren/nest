@@ -39,6 +39,11 @@ export const MODULES = [
     description: "Watchlists of films and series, with everyone's own rating.",
   },
   {
+    key: "kids",
+    label: "Kids",
+    description: "A baby on the way and the children: every step to take, with its deadline, and appointments.",
+  },
+  {
     key: "notes",
     label: "Notes",
     description: "Things worth writing down and coming back to — achievements, ideas, anything you don't want to forget.",

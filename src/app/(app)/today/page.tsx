@@ -15,6 +15,7 @@ export default async function TodayPage() {
       loadQuery("account.list", undefined, () => caller.account.list()),
     ],
     on("shopping") && loadShoppingList("today"),
+    on("kids") && loadQuery("kids.list", undefined, () => caller.kids.list()),
     on("tasks") && [
       loadQuery("task.list", undefined, () => caller.task.list()),
       loadQuery("reminder.list", undefined, () => caller.reminder.list()),
